@@ -42,7 +42,7 @@ const strings = {
   qtProtect: ['Protect', 'حماية'], qtProtectTitle: ['Add a password', 'أضف كلمة مرور'],
   qtUnlock: ['Unlock', 'فك القفل'], qtUnlockTitle: ['Remove a password', 'أزل كلمة المرور'],
   qtSign: ['Sign', 'توقيع'], qtSignTitle: ['Sign a PDF', 'وقّع ملف PDF'],
-  qtOcr: ['Scan to text', 'من مسح ضوئي إلى نص'], qtOcrTitle: ['Make a scan searchable', 'اجعل المسح الضوئي قابلًا للبحث'],
+  qtOcr: ['Scan to text', 'قراءة الممسوح'], qtOcrTitle: ['Make a scan searchable', 'اجعل المسح الضوئي قابلًا للبحث'],
   qtChoosePdf: ['Choose a PDF', 'اختر ملف PDF'], qtChoosePdfs: ['Choose PDFs', 'اختر ملفات PDF'], qtChooseImages: ['Choose images', 'اختر الصور'],
   qtDropOne: ['or drop it here', 'أو أفلته هنا'], qtDropMany: ['or drop them here', 'أو أفلتها هنا'],
   qtRotateHint: ['Choose the pages to turn, then use Turn left or Turn right.', 'اختر الصفحات المراد تدويرها، ثم استخدم تدوير لليسار أو تدوير لليمين.'],

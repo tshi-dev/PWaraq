@@ -26,7 +26,8 @@ for (const lang of ['en', 'ar'] as const) {
     const xs = await page.locator('.qt').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().x)));
     expect(new Set(xs).size).toBe(2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  });
+    // every label fits on one line (line height is 1.5 em, two lines would be 3 em)
+    expect(await page.locator('.qt span').evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().height > 2 * parseFloat(getComputedStyle(e).fontSize)).map((e) => e.textContent))).toEqual([]);  });
 
   test(`deep link: #tool=compress arms Compress, the hash goes, the file opens with the smaller-copy dialog (${lang})`, async ({ page }) => {
     await go(page, lang, '#tool=compress');
