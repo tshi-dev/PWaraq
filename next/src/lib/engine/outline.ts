@@ -1,0 +1,29 @@
+// Bookmarks of the files that went into a new PDF (Organize / combine), moved to where their pages are now. Pure: no
+// engine, tested in tests/unit/outline.test.mjs.
+
+/** One bookmark of the new file: its title, the page it opens (0-based) and the bookmarks under it. */
+export type Mark = { title: string; at: number; children?: Mark[] };
+/** A bookmark as MuPDF reads it from a source file (`page` is 0-based in that file). */
+type Node = { title?: string; page?: number; down?: Node[] };
+
+/** `items`: the new file's pages in order (doc + page of the source); `files`: per source doc, its name and outline.
+ *  A bookmark follows its page to where it is now (the first copy if the page is there twice); one whose page is gone
+ *  is dropped, its own sub-bookmarks move up a level. When more than one file has bookmarks left, each file's
+ *  bookmarks go under one entry named after the file; a single file's bookmarks stay as they are. */
+export function combineOutlines(items: { doc?: number; page?: number; blank?: boolean }[], files: Map<number, { name: string; outline: Node[] | null }>): Mark[] {
+  const where = new Map<string, number>(), first = new Map<number, number>();
+  items.forEach((it, i) => {
+    if (it.blank || it.doc === undefined || it.page === undefined) return;
+    if (!where.has(`${it.doc}:${it.page}`)) where.set(`${it.doc}:${it.page}`, i);
+    if (!first.has(it.doc)) first.set(it.doc, i);
+  });
+  const remap = (nodes: Node[], doc: number): Mark[] => nodes.flatMap((n) => {
+    const kids = remap(n.down ?? [], doc), at = n.page === undefined ? undefined : where.get(`${doc}:${n.page}`);
+    return at === undefined ? kids : [{ title: n.title ?? '', at, ...(kids.length ? { children: kids } : {}) }];
+  });
+  const kept = [...first.keys()].flatMap((doc) => {
+    const f = files.get(doc), marks = f?.outline ? remap(f.outline, doc) : [];
+    return marks.length ? [{ title: f!.name.replace(/\.pdf$/i, ''), at: first.get(doc)!, children: marks }] : [];
+  });
+  return kept.length > 1 ? kept : kept[0]?.children ?? [];
+}

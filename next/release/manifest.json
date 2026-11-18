@@ -1,12 +1,12 @@
 {
-  "version": "1.0.0-beta.5",
-  "notes": "Waraq 1.0 beta 5: Images to PDF, Check before sharing, select several in Edit, no more false crash messages, better on phones.",
-  "pub_date": "2026-11-10T17:20:46.899Z",
+  "version": "1.0.0-beta.6",
+  "notes": "Waraq 1.0 beta 6: Quick tools, bookmarks kept when combining, clearer checkboxes.",
+  "pub_date": "2026-11-18T11:44:42.598Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUd2NrcUVpMEdjZ0psNGVFT3hwWitJRURoRFIrY1pLNGpDV0ZqaHpBUHZ0ak84QXVDRnBaWkdidFRKV1dMMml3aXFEZkk1bFpKejRVN1JYd1VFSUxObjZneit5YWt4enc0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk0MzMwODI4CWZpbGU6V2FyYXFfMS4wLjAtYmV0YS41X3g2NC1zZXR1cC5leGUJdmVyc2lvbjoxLjAuMC1iZXRhLjUKUzhRWjRSTEE3S1gwQzZyWHRybjhwNUFZMjUvSldpZ2RkRVJSN3RHVjFoU0JkQk9ycW1YNGtFRU54ZGk3OUgrWXBFeDZ4dFBESEZjT2hVRDRpcmhNRFE9PQo=",
-      "url": "https://github.com/tshi-dev/PWaraq/releases/download/v1.0.0-beta.5/Waraq_1.0.0-beta.5_x64-setup.exe",
-      "sha256": "9815ff56f022ba61e58e92011e229008cbde7a42709e2411f078ad9035a1811e"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUd2NrcUVpMEdjZ0FKM0ZJTU44bFdSYXYzYithekFxR3lBVEhFeDI3TXIwcnRCOVhiOTEwcEJpM0JWNHEzYkdVS3VObVRGRnlBMUc4YmNXU0p6ck5ObUVzcFFWYlBvQWdvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1MDAxODkzCWZpbGU6V2FyYXFfMS4wLjAtYmV0YS42X3g2NC1zZXR1cC5leGUJdmVyc2lvbjoxLjAuMC1iZXRhLjYKbmxIS2pGN3pIK2JyZzAvZVlHTVNjY0EvemVTc01KOHJjOWp3UU53TEdmbUp2RkVkcTc3Y28rVnRrMXd5dDcycVlNVGszcHEvNUtLdXZZMjVJRmliQ1E9PQo=",
+      "url": "https://github.com/tshi-dev/PWaraq/releases/download/v1.0.0-beta.6/Waraq_1.0.0-beta.6_x64-setup.exe",
+      "sha256": "2958288e60d36ade55e9573740d1b137488d4d9016fe4aed3d4f6a4f8e7c50be"
     }
   }
 }

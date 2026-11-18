@@ -528,3 +528,41 @@ Silent install into `C:\Users\Abdullah\AppData\Local\WaraqInstallTest` (per-user
 | rollback copies removed | pass |  |
 
 Note (10 Nov 2026, beta 5): the one failed check, "window shows the document (screenshot)", is the probe, not the app. The test ran while the PC was in use and the window was not in front, so the probe measured a 16x16 helper window. Launched again by hand: the window opens, three.pdf is drawn (white page 99 %, dark text), Graphite theme; the top strip differs from the token by 1/255 (#2b2d32 against #2a2d32), not visible. The older installed build behaves the same.
+
+## Installer test — 2026-11-18 14:43 — Waraq_1.0.0-beta.6_x64-setup.exe
+
+Silent install into `C:\Users\Abdullah\AppData\Local\WaraqInstallTest` (per-user), launch by file, silent uninstall. 29 checks, 2 failed.
+
+| Check | Result | Note |
+|---|---|---|
+| silent install exits 0 | pass | exit 0 |
+| waraq.exe installed | pass |  |
+| uninstall.exe installed | pass |  |
+| Start menu shortcut | pass |  |
+| desktop shortcut (silent installs create it) | pass |  |
+| uninstall entry (per-user) | pass | version 1.0.0-beta.6 |
+| uninstall entry points at the test dir | pass |  |
+| .pdf default handler untouched | pass | before='' after='' |
+| .pdf offered: OpenWithProgids\Waraq.PDF | pass |  |
+| Waraq.PDF open command | pass |  |
+| .waraq associated (Waraq.Portfolio) | pass |  |
+| Waraq.Portfolio open command | pass |  |
+| right-click 'Open in Waraq' on .pdf | pass |  |
+| right-click 'Open in Waraq' on .waraq | pass |  |
+| installer copy kept for rollback | pass |  |
+| PDF opens Waraq via the right-click verb | pass | 1 process(es) |
+| window shows the document (screenshot) | **FAIL** | FAIL top=#1e2b26 page: white 0% dark 6 px, window 16x16 edge: (24,0)= (200,0)= (8,0)=#757575 (24,2)=#757575 (200,2)=#757575 (8,2)=#26282e |
+| second file goes to the running window (single instance) | pass | 1 process(es) |
+| silent uninstall exits 0 | pass | exit 0 |
+| install folder removed | pass |  |
+| Start menu shortcut removed | pass |  |
+| desktop shortcut removed | pass |  |
+| uninstall entry removed | pass |  |
+| Waraq.PDF removed | pass |  |
+| OpenWithProgids\Waraq.PDF removed | pass |  |
+| .pdf default handler still untouched | pass |  |
+| .waraq association removed | pass |  |
+| right-click entries removed | pass |  |
+| rollback copies removed | **FAIL** |  |
+
+Note (18 Nov 2026, beta 6): 27/29. "window shows the document (screenshot)" is the probe measuring a 16x16 helper window while the PC was in use (same as beta 5; the window was checked by hand then). "rollback copies removed": the installer copies were removed; what remains in %APPDATA%\com.waraq.app\updates is the 12-byte `last-good` marker ("1.0.0-beta.5") written at 14:34 by the owner's own installed Waraq, which shares that folder — the test uninstall rightly leaves it. The first beta 6 build (33.6 MB) was discarded: it carried two unreleased OCR test models; fixed in 81f8482, this build is 30.2 MB with ara, ara_best, eng only.

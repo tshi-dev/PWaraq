@@ -1,8 +1,8 @@
-Waraq 1.0.0-beta.5 — Windows installer (NSIS, per-user, no administrator rights)
-File:    Waraq_1.0.0-beta.5_x64-setup.exe
-Size:    30174289 bytes (28.8 MB)
-SHA-256: 9815ff56f022ba61e58e92011e229008cbde7a42709e2411f078ad9035a1811e
-Built:   2026-11-10T17:13:48.851Z
+Waraq 1.0.0-beta.6 — Windows installer (NSIS, per-user, no administrator rights)
+File:    Waraq_1.0.0-beta.6_x64-setup.exe
+Size:    30180075 bytes (28.8 MB)
+SHA-256: 2958288e60d36ade55e9573740d1b137488d4d9016fe4aed3d4f6a4f8e7c50be
+Built:   2026-11-18T11:38:14.299Z
 
 Silent install:   Waraq_x_y_z_x64-setup.exe /S            (optional: /D=C:\path, last argument, no quotes)
 Silent uninstall: "%LOCALAPPDATA%\Waraq\uninstall.exe" /S
