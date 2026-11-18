@@ -62,9 +62,9 @@ foreach ($v in $Variants) {
   $ErrorActionPreference = 'Continue'; $v1 = & $py -I tools/ocr-gpu/verdict.py $base $thin; $ok = ($LASTEXITCODE -eq 0); $ErrorActionPreference = 'Stop'
   $report += "## $name ($it it, LR $lr): thinned set", '```', $v1, '```'
   if ($ok -and $Full) {
-    $full = "$Work\results\full-$model.log"
-    if (-not (Test-Path $full) -or -not (Select-String -Path $full -Pattern '^all pages' -Quiet)) { cmd /c "node tools\ocr-accuracy.mjs --only real/s,real/m,real/w --ara $model > ""$full"" 2>&1" }
-    $v2 = & $py -I tools/ocr-gpu/verdict.py $base $full
+    $fullLog = "$Work\results\full-$model.log"   # not $full: PowerShell names ignore case, so that is the -Full switch
+    if (-not (Test-Path $fullLog) -or -not (Select-String -Path $fullLog -Pattern '^all pages' -Quiet)) { cmd /c "node tools\ocr-accuracy.mjs --only real/s,real/m,real/w --ara $model > ""$fullLog"" 2>&1" }
+    $v2 = & $py -I tools/ocr-gpu/verdict.py $base $fullLog
     $report += "### full 413 pages", '```', $v2, '```'
   }
   Remove-Item "$root\public\ocr\$model.traineddata.gz" -Force -ErrorAction SilentlyContinue
