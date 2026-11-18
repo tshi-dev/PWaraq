@@ -70,3 +70,20 @@ test('heavy CAD drawing: deleting a sheet in Organize is applied at once, the sa
   const file = await saved(page, () => page.getByRole('button', { name: 'Save' }).first().click());
   expect(m.Document.openDocument(file.bytes, 'application/pdf').countPages()).toBe(9);
 });
+
+test('combine keeps each file\'s bookmarks under its name, following a moved page (EN + AR titles)', async ({ page }) => {
+  await page.goto('/');
+  await choose(page, () => page.locator('.mode[data-task=organize]').click(), [fixture('outline-en.pdf'), fixture('outline-ar.pdf')]);
+  await expect(page.locator('.cell')).toHaveCount(5, { timeout: 30_000 });
+  // the last page (Arabic file, page 2) alone in front of page 1
+  await page.locator('.cell').nth(4).click();
+  await page.locator('.cell').nth(4).dragTo(page.locator('.cell').nth(0), { targetPosition: { x: 8, y: 60 } });
+  await expect.poll(async () => (await order(page)).map((s) => s.split(':')[1])).toEqual(['1', '0', '1', '2', '0']);
+  const file = await saved(page, () => page.getByRole('button', { name: 'Save' }).first().click());
+  type O = { title?: string; page?: number; down?: O[] };
+  const tree = (list: O[]): unknown[] => list.map((o) => [o.title, o.page, ...(o.down ? [tree(o.down)] : [])]);
+  expect(tree(m.Document.openDocument(file.bytes, 'application/pdf').loadOutline()!)).toEqual([
+    ['outline-ar', 0, [['المقدمة', 4], ['الفصل الثاني', 0]]],
+    ['outline-en', 1, [['Introduction', 1], ['Chapter two', 2, [['Section 2.1', 3]]]]],
+  ]);
+});

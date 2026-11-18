@@ -35,6 +35,8 @@
   function redo() { if (!future.length) return; past.push($state.snapshot(groups)); groups = future.pop()!; canRedo = !!future.length; canUndo = true; }
 
   const items = () => groups[0].items;
+  // svelte-ignore state_referenced_locally
+  const names: Record<number, string> = { 0: name }; // file name per source doc: saving keeps each file's bookmarks
   // Combine on the start screen: the other files chosen with the first go to the end
   // svelte-ignore state_referenced_locally
   if (extra.length) queueMicrotask(() => insertFiles(extra, items().length));
@@ -51,7 +53,8 @@
   async function insertFiles(files: File[], at: number) {
     busy = true;
     try {
-      const added = (await addFiles(pool, files)).flatMap((a) => a.items);
+      const opened = await addFiles(pool, files), added = opened.flatMap((a) => a.items);
+      for (const a of opened) names[a.doc] = a.file.name;
       const list = items();
       change([{ ...groups[0], items: [...list.slice(0, at), ...added, ...list.slice(at)] }]);
       selected.clear(); added.forEach((it) => selected.add(it.id));
@@ -69,7 +72,7 @@
   function remove() { change(edit(groups, sel(), () => null)); selected.clear(); }
 
   /** The document as arranged now (bytes), for View and Save. */
-  export const build = () => pool.build({ items: toItems(items()) });
+  export const build = () => pool.build({ items: toItems(items()), outlines: { ...names } });
   async function extract() {
     busy = true;
     try {
