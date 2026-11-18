@@ -10,7 +10,7 @@ New in beta 6:
 
 Problems? https://www.pwaraq.com/support or support@pwaraq.com
 
-SHA-256 of the installer: `<filled in after the owner's build>`
+SHA-256 of the installer: `2958288e60d36ade55e9573740d1b137488d4d9016fe4aed3d4f6a4f8e7c50be`
 
 ---
 
