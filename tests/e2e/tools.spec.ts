@@ -70,7 +70,7 @@ test('protect: a protected copy asks for its password when opened; unlock remove
   await page.getByRole('button', { name: 'Protect' }).click();
   await page.getByLabel('Password (at least 4 characters)').fill('سر-1234');
   await page.getByLabel('Password again').fill('سر-1234');
-  await page.getByLabel('Allow copying text').check(); // nothing withheld, so the password can be removed again
+  await expect(page.getByLabel('Allow copying text')).toBeChecked(); // the default: nothing withheld, so the password can be removed again
   const locked = await saved(page, () => page.getByRole('button', { name: 'Save a protected copy' }).click());
   expect(pdf(locked.bytes).needsPassword()).toBe(true);
   const lockedFile = info.outputPath('locked.pdf');
@@ -96,7 +96,8 @@ test('protect: a file with limits keeps them in copies; without the owner passwo
   await open(page, fixture('three.pdf'));
   await page.getByRole('button', { name: 'Protect' }).click();
   await page.getByLabel('Password (at least 4 characters)').fill('limit-1234');
-  await page.getByLabel('Password again').fill('limit-1234'); // copying stays off
+  await page.getByLabel('Password again').fill('limit-1234');
+  await page.getByLabel('Allow copying text').uncheck(); // a limit, chosen on purpose
   const locked = await saved(page, () => page.getByRole('button', { name: 'Save a protected copy' }).click());
   const lockedFile = info.outputPath('limited.pdf');
   fs.writeFileSync(lockedFile, locked.bytes);

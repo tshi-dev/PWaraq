@@ -77,7 +77,7 @@
   };
 
   // Protect
-  let pw = $state(''), pw2 = $state(''), print = $state(true), copy = $state(false);
+  let pw = $state(''), pw2 = $state(''), print = $state(true), copy = $state(true); // a plain password by default: limits are opt-in, so the user can remove the password again
   const pwOk = $derived(pw.length >= 4 && pw === pw2 && !pw.includes(','));
   const lock = () => run(t('applying'), async () => {
     await saveFile(await pool.tool('protect', { bytes: bytes.slice(), password: pw, print, copy, current: password ?? '' }), `${base} (${t('protected')}).pdf`);
