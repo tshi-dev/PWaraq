@@ -4,7 +4,7 @@
   import type { EnginePool } from '../lib/engine/pool';
   import type { Layer } from '../lib/engine/ocr';
   import { onMount } from 'svelte';
-  import { startOcr, readPage, upright, pngOf } from '../lib/ocr';
+  import { startOcr, readPage, upright, pngOf, ocrPasses } from '../lib/ocr';
   import { toGray, clean, enlarge } from '../lib/ocr-clean';
   import { bestAvailable, startBest, stopBest } from '../lib/ocr-best';
   import { readBlocks, LONG_SIDE } from '../lib/ocr-strong';
@@ -20,9 +20,11 @@
   let quality = $state<'fast' | 'best'>('fast'), bestOn = $state(false); // Best: the desktop add-on, offered only where it can run
   onMount(() => { bestAvailable().then((v) => (bestOn = v)); });
   let busy = $state(false), stopped = false, note = $state(''), error = $state(''), at = $state({ n: 0, of: 0, ratio: 0 });
-  // both languages: an Arabic-only pass first, then Arabic + English, merged line by line (the surer reading wins) —
-  // measured on tests/fixtures/ocr: 95 % of words right against 94 % for one ara+eng pass (tools/ocr-accuracy.mjs)
-  const passes = $derived(ara && eng ? ['ara', 'ara+eng'] : [ara ? 'ara' : eng ? 'eng' : ''].filter(Boolean));
+  // the Arabic model: stock (modern print) or Waraq's own for old books and vowelled text; remembered on this device.
+  // Best keeps the stock model (its Tesseract pass only places the stronger model's words).
+  let model = $state<'modern' | 'old'>((() => { try { return localStorage.getItem('waraq-ocr-model') === 'old' ? 'old' : 'modern'; } catch { return 'modern'; } })());
+  $effect(() => { try { localStorage.setItem('waraq-ocr-model', model); } catch { /* private mode */ } });
+  const passes = $derived(ocrPasses(ara, eng, model === 'old' && quality !== 'best'));
 
   let abort: AbortController | undefined;
   async function start() {
@@ -79,6 +81,12 @@
     <h2>{t('ocrLanguages')}</h2>
     <label class="switch"><input type="checkbox" bind:checked={ara} disabled={busy} />{t('ocrArabic')}</label>
     <label class="switch"><input type="checkbox" bind:checked={eng} disabled={busy} />{t('ocrEnglish')}</label>
+    {#if ara}
+      <h2>{t('ocrModel')}</h2>
+      <label class="choice"><input type="radio" bind:group={model} value="modern" disabled={busy} />{t('ocrModern')}</label>
+      <label class="choice"><input type="radio" bind:group={model} value="old" disabled={busy} />{t('ocrOld')}</label>
+      <p class="help">{t('ocrOldHelp')}</p>
+    {/if}
     <h2>{t('ocrPages')}</h2>
     <label class="choice"><input type="radio" bind:group={scope} value="scanned" disabled={busy} />{t('ocrScanned')}</label>
     <label class="choice"><input type="radio" bind:group={scope} value="all" disabled={busy} />{t('ocrAll')}</label>

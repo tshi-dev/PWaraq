@@ -92,3 +92,27 @@ test('ocr: a page that already has text is left alone ("only pages without text"
   await page.getByRole('button', { name: 'Add searchable text' }).click();
   await expect(page.getByText('Every page already has text.')).toBeVisible({ timeout: 30_000 });
 });
+
+test('ocr: the old-books Arabic model is an opt-in: chosen, it reads the scan with ara_old (not ara) and is remembered', async ({ page, context }) => {
+  test.setTimeout(180_000);
+  const models: string[] = [];
+  context.on('request', (r) => { const f = /\/ocr\/([^/?]+\.traineddata(?:\.gz)?)/.exec(r.url()); if (f) models.push(f[1]); });
+  await open(page, fixture('ocr/01-letter-naskh-300.pdf'));
+  await page.getByRole('button', { name: 'OCR', exact: true }).click();
+  await expect(page.getByRole('radio', { name: 'Modern print (default)' })).toBeChecked(); // the default stays the stock model
+  await page.getByRole('radio', { name: 'Old books and vowelled text' }).check();
+  await page.getByRole('button', { name: 'Add searchable text' }).click();
+  await expect(page.getByText('Changed — not saved yet')).toBeVisible({ timeout: 150_000 });
+  expect(models).toContain('ara_old.traineddata.gz');
+  expect(models).not.toContain('ara.traineddata.gz');
+  const file = await saved(page, () => page.getByRole('button', { name: 'Save' }).first().click());
+  const text = m.Document.openDocument(file.bytes, 'application/pdf').loadPage(0).toStructuredText().asText();
+  expect(text).toMatch(/إدارة المكتبة العامة/);
+  expect(text).toMatch(/المدرسة/);
+  // Arabic: the same choice, in Arabic words, still chosen after a reload
+  await page.evaluate(() => localStorage.setItem('waraq-lang', 'ar'));
+  await open(page, fixture('ocr/01-letter-naskh-300.pdf'));
+  await page.getByRole('button', { name: 'التعرف على النص', exact: true }).click();
+  await expect(page.getByRole('radio', { name: 'الكتب القديمة والنص المشكول' })).toBeChecked();
+  await expect(page.getByRole('radio', { name: 'الطباعة الحديثة (الافتراضي)' })).not.toBeChecked();
+});

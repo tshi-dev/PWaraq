@@ -1,0 +1,7 @@
+ara_old.traineddata.gz — Waraq's Arabic OCR model for old books and vowelled text
+
+Trained by the Waraq project (github.com/tshi-dev/PWaraq) by fine-tuning the Arabic model of tessdata_best
+(github.com/tesseract-ocr/tessdata_best, ara.traineddata, Apache License 2.0; licence text in LICENSE-data.txt).
+Training data: line images cut from public-domain scans on Wikimedia Commons, and lines rendered in system fonts.
+Changes from the original: the network weights were retrained (Tesseract 5 lstmtraining, 27 Nov 2026); the config and
+word lists are tessdata_best's. Distributed under the Apache License 2.0.
