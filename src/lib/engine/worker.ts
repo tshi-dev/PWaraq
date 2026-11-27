@@ -11,6 +11,7 @@ import { fillForm, listFields } from './forms';
 import { scan as checkScan, fix as checkFix } from './checkshare';
 import { addTextLayer } from './ocr';
 import { applyAnnots, listAnnots } from './annots';
+import { compare, pageWords } from './compare';
 import type { Fonts } from './textpage';
 import { BUNDLED_FILES, fontAt, lineWidth, pick } from './ownfont';
 import { makeSubsetter } from './fontstore';
@@ -176,6 +177,9 @@ const ops: Record<string, (r: Req) => any> = {
     const p = source(r.doc).doc.loadPage(r.page), st = p.toStructuredText('preserve-whitespace');
     try { return st.highlight(r.a, r.b).map((q) => [...q]); } finally { st.destroy(); p.destroy(); }
   },
+  // compare: the words of a page with their boxes, and the comparison of two documents' words (page pairs and changes)
+  words(r) { const p = source(r.doc).doc.loadPage(r.page); try { return pageWords(p); } finally { p.destroy(); } },
+  compare(r) { return compare(r.a, r.b, r.o); },
   // OCR: the file in `bytes` with the words Tesseract read written, invisible, over their pages
   async ocrlayer(r) { await loadFonts(); return addTextLayer(mupdf, r.bytes, r.layers, fonts!); },
   // page editor: the lines of text and photos on a page

@@ -2,7 +2,7 @@
 // workspace opens at (a dialog, a panel, a hint), and what the file chooser accepts.
 import type { Key } from './i18n.svelte';
 
-export type ToolId = 'images-to-pdf' | 'merge' | 'split' | 'compress' | 'rotate' | 'delete-pages' | 'pdf-to-images' | 'protect' | 'unlock' | 'sign' | 'ocr';
+export type ToolId = 'images-to-pdf' | 'merge' | 'split' | 'compress' | 'rotate' | 'delete-pages' | 'pdf-to-images' | 'protect' | 'unlock' | 'sign' | 'ocr' | 'compare';
 export type Quick = { task: Key; at?: ToolId; accepts: 'pdf' | 'images'; multiple: boolean; icon: string; name: Key; title: Key };
 
 export const TOOLS: Record<ToolId, Quick> = {
@@ -17,6 +17,7 @@ export const TOOLS: Record<ToolId, Quick> = {
   unlock: { task: 'protect', at: 'unlock', accepts: 'pdf', multiple: false, icon: 'unlock', name: 'qtUnlock', title: 'qtUnlockTitle' },
   sign: { task: 'sign', accepts: 'pdf', multiple: false, icon: 'signature', name: 'qtSign', title: 'qtSignTitle' },
   ocr: { task: 'ocr', accepts: 'pdf', multiple: false, icon: 'ocr', name: 'qtOcr', title: 'qtOcrTitle' },
+  compare: { task: 'compare', at: 'compare', accepts: 'pdf', multiple: true, icon: 'compare', name: 'qtCompare', title: 'qtCompareTitle' }, // the old version, then the new one
 };
 
 export const isTool = (id: unknown): id is ToolId => typeof id === 'string' && Object.hasOwn(TOOLS, id);

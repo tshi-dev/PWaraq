@@ -12,7 +12,7 @@
   import Sheet from './Sheet.svelte';
   import { view } from '../lib/device.svelte';
 
-  let { pool, sizes, bytes, password, changed = $bindable(false) }: { pool: EnginePool; sizes: { w: number; h: number }[]; bytes: Uint8Array; password?: string; changed?: boolean } = $props();
+  let { pool, sizes, bytes, password, changed = $bindable(false), onCompare }: { pool: EnginePool; sizes: { w: number; h: number }[]; bytes: Uint8Array; password?: string; changed?: boolean; onCompare?: () => void } = $props();
   const W0 = 720; let W = $state(Math.min(W0, innerWidth - (view.narrow ? 24 : 388))); /* a phone starts with the page as wide as the screen; a small window with it as wide as the room beside the 340 px panel */ const widest = $derived(Math.max(...sizes.map((s) => s.w))), k = (_: number) => W / widest /* one scale for every page: W is the widest page's width */;
   type Tool = 'select' | Kind;
   // the tool strip: Select, then Mark text / Draw / Notes (tool, label, icon)
@@ -213,12 +213,13 @@
         {@render history()}
         {#if sel}<button class="btn icon" onclick={remove} title={t('cDelete')} aria-label={t('cDelete')}>{@html icon('clear')}</button>{/if}
       {/snippet}
-      <div class="opts">{@render options()}</div>
+      <div class="opts">{@render options()}{@render compare()}</div>
     </Sheet>
   {:else}
     <aside class="side">
       <div class="ph"><h2>{t('comment')}</h2><p>{t('commentHelp')}</p></div>
       {@render options()}
+      {@render compare()}
       <div class="pf"><div class="row">{@render history()}</div></div>
     </aside>
   {/if}
@@ -229,6 +230,10 @@
   <button class="btn icon" onclick={undo} disabled={!past.length} title={t('undo')} aria-label={t('undo')}>{@html icon('undo')}</button>
   <button class="btn icon" onclick={redo} disabled={!future.length} title={t('redo')} aria-label={t('redo')}><span class="flip">{@html icon('undo')}</span></button>
   <span class="state">{count} {t(count === 1 ? 'cCountOne' : 'cCount')}</span>
+{/snippet}
+
+{#snippet compare()}
+  {#if onCompare}<button class="btn" onclick={onCompare}>{@html icon('compare')}{t('cmpOpen')}</button>{/if}
 {/snippet}
 
 {#snippet options()}

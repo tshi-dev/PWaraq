@@ -3,15 +3,15 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TOOLS, toolFromHash, isTool } from '../../src/lib/quicktools.ts';
 
-test('the eleven tool ids of the contract, each with its task and what it opens at', () => {
-  assert.deepEqual(Object.keys(TOOLS).sort(), ['compress', 'delete-pages', 'images-to-pdf', 'merge', 'ocr', 'pdf-to-images', 'protect', 'rotate', 'sign', 'split', 'unlock']);
+test('the twelve tool ids of the contract, each with its task and what it opens at', () => {
+  assert.deepEqual(Object.keys(TOOLS).sort(), ['compare', 'compress', 'delete-pages', 'images-to-pdf', 'merge', 'ocr', 'pdf-to-images', 'protect', 'rotate', 'sign', 'split', 'unlock']);
   const shape = Object.fromEntries(Object.entries(TOOLS).map(([id, q]) => [id, [q.task, q.at ?? '', q.accepts, q.multiple]]));
   assert.deepEqual(shape, {
     'images-to-pdf': ['organize', '', 'images', true], merge: ['organize', '', 'pdf', true],
     split: ['organize', 'split', 'pdf', false], rotate: ['organize', 'rotate', 'pdf', false], 'delete-pages': ['organize', 'delete-pages', 'pdf', false],
     compress: ['view', 'compress', 'pdf', false], 'pdf-to-images': ['convert', 'pdf-to-images', 'pdf', false],
     protect: ['protect', 'protect', 'pdf', false], unlock: ['protect', 'unlock', 'pdf', false],
-    sign: ['sign', '', 'pdf', false], ocr: ['ocr', '', 'pdf', false],
+    sign: ['sign', '', 'pdf', false], ocr: ['ocr', '', 'pdf', false], compare: ['compare', 'compare', 'pdf', true],
   });
 });
 
