@@ -44,6 +44,9 @@ export function normal(s: string, o: Options = {}): string {
   let r = s.normalize('NFKC').replace(/[ـ​-‏‪-‮⁦-⁩؜]/g, '')
     .replace(/[٠-٩۰-۹]/g, (d) => String(d.charCodeAt(0) & 0xf));
   if (o.tashkeel) r = [...r].filter((c) => !isMark(c.codePointAt(0)!)).join('');
+  // Known limit: many Word/Edge PDFs give Arabic ligatures back in drawing order («الله» as «هللا», lam-alef as alef-lam, some letters
+  // split by spaces) — the same limit as Find and copy. Two versions from the same program and font match fine; the same text in two
+  // different fonts can show false changes. Folding this needs the text layer fixed at the source (see PLAN: text extraction).
   return r;
 }
 
