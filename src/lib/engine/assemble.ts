@@ -12,6 +12,7 @@ import { combineOutlines, type Mark } from './outline.ts';
 export type Item = { doc?: number; page?: number; was?: { doc: number; page: number }; rotate?: number; fit?: { w: number; h: number }; blank?: boolean; crop?: number[];
   paper?: Paper; cover?: Parameters<typeof coverPage>[0];
   divider?: Parameters<typeof dividerPage>[0]; toc?: Parameters<typeof tocPages>[0] };
+export const MAX_MARKS = 4000;
 export type Build = { items: Item[]; bookmarks?: Mark[]; numbers?: boolean | number[]; numberStyle?: NumberStyle;
   watermark?: Watermark & { pages?: number[] };
   outlines?: Record<number, string>; // keep the bookmarks of these source docs (doc id: file name), moved to their pages (Organize, combine)
@@ -89,10 +90,12 @@ export function assemble(m: typeof MuPDF, source: (id: number) => Source, b: Bui
   const files = new Map(Object.entries(b.outlines ?? {}).filter(([doc]) => b.items.some((it) => (it.was ?? it).doc === +doc && !it.blank))
     .map(([doc, name]) => [+doc, { name, outline: source(+doc).doc.loadOutline() }]));
   const marks = [...(b.bookmarks ?? []), ...combineOutlines(b.items, files)];
-  if (marks.length) {
+  const count = (l: Mark[]): number => l.reduce((n, x) => n + 1 + count(x.children ?? []), 0);
+  // shortcut: above ~8,000 bookmarks MuPDF's garbage pass overflows the wasm stack; such files are rebuilt without them (no error), raise when MuPDF saves outlines iteratively
+  if (marks.length && count(marks) <= MAX_MARKS) {
     const outline = out.outlineIterator();
     const write = (list: Mark[]) => list.forEach((bm) => {
-      outline.insert({ title: bm.title, uri: out.formatLinkURI(new m.LinkDestination(0, bm.at, 'Fit')), open: false });
+      outline.insert({ title: bm.title, uri: bm.uri ?? out.formatLinkURI(new m.LinkDestination(0, bm.at, 'Fit')), open: false });
       if (!bm.children?.length) return;
       outline.prev(); outline.down(); write(bm.children); outline.up(); outline.next(); // into the entry just added, then back after it
     });

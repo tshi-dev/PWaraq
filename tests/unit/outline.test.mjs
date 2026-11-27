@@ -53,3 +53,22 @@ test('assemble writes the nested outline (Arabic intact) and later siblings at t
     ['Guide', 1, [['Introduction', 1], ['Chapter two', 2, [['Section 2.1', 3]]]]],
   ]);
 });
+
+test('a bookmark into another file is dropped, not turned into a jump inside this file; web links are kept as they are', () => {
+  const outline = [{ title: 'Other file', page: 1, uri: 'file:other.pdf#page=2&view=Fit' }, { title: 'Site', uri: 'https://www.pwaraq.com/' },
+    { title: 'Inside', page: 0, uri: '#page=1' }, { title: 'Script', uri: 'javascript:app.alert(1)' }];
+  assert.deepEqual(combineOutlines(pages([0, 1], [0, 0]), new Map([[0, { name: 'a.pdf', outline }]])),
+    [{ title: 'Site', at: 0, uri: 'https://www.pwaraq.com/' }, { title: 'Inside', at: 1 }]);
+});
+
+test('a file with very many bookmarks is rebuilt without them instead of failing', () => {
+  const src = new m.PDFDocument();
+  for (let i = 0; i < 3; i++) src.insertPage(-1, src.addPage([0, 0, 200, 200], 0, null, ''));
+  const it = src.outlineIterator();
+  for (let i = 0; i < 9500; i++) it.insert({ title: 'B' + i, uri: src.formatLinkURI(new m.LinkDestination(0, i % 3, 'Fit')), open: false });
+  const bytes = src.saveToBuffer('').asUint8Array().slice();
+  const out = assemble(m, () => ({ doc: m.Document.openDocument(bytes, 'application/pdf'), bytes }), { items: pages([0, 2], [0, 0]), outlines: { 0: 'big.pdf' } });
+  const back = m.Document.openDocument(out, 'application/pdf');
+  assert.equal(back.countPages(), 2);
+  assert.equal(back.loadOutline(), null);
+});
