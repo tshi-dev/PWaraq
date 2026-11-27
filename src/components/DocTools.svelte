@@ -49,7 +49,7 @@
   const indic = (v: string) => v.replace(/[0-9]/g, (d) => String.fromCharCode(0x660 + +d));
   const label = $derived(digits === 'arab' ? indic(total ? `${start} من ${start + sizes.length - 1}` : String(start)) : total ? `${start} / ${start + sizes.length - 1}` : String(start));
   const stamp = () => run(t('applying'), async () => {
-    const out = await pool.build({ items: all(), numbers: numbersOn, numberStyle: { position, start, total, digits },
+    const out = await pool.build({ items: all(), outlines: { 0: name }, numbers: numbersOn, numberStyle: { position, start, total, digits },
       watermark: markOn && markText.trim() ? { text: markText.trim(), opacity: opacity / 100, angle, tile } : undefined });
     await onReplace(out);
   });

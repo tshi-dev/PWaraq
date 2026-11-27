@@ -42,7 +42,7 @@
   let editPage = $state(1);
   async function edited(r: Saved) {
     applying = true;
-    try { await onReplace(await pool.build({ items: sizes.map((_, i) => (i === editPage - 1 ? { doc: r.doc, page: 0 } : { doc: 0, page: i })) })); }
+    try { await onReplace(await pool.build({ items: sizes.map((_, i) => (i === editPage - 1 ? { doc: r.doc, page: 0, was: { doc: 0, page: i } } : { doc: 0, page: i })), outlines: { 0: name } })); }
     finally { applying = false; }
   }
   // Organize/Comment results come out plain; with the owner password known the file gets its protection back (algorithm, passwords, limits)

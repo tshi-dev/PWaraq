@@ -35,6 +35,14 @@ test('only one of the files has bookmarks left: no file entries', () => {
   assert.deepEqual(combineOutlines([], files), []);
 });
 
+test('an edited page (a new source) keeps the bookmarks of the page it replaced; extract / split parts keep only their own', () => {
+  const one = new Map([[0, files.get(0)]]);
+  assert.deepEqual(combineOutlines([...pages([0, 0]), { doc: 7, page: 0, was: { doc: 0, page: 1 } }, ...pages([0, 2])], one),
+    [{ title: 'Introduction', at: 0 }, { title: 'Chapter two', at: 1, children: [{ title: 'Section 2.1', at: 2 }] }]);
+  assert.deepEqual(combineOutlines(pages([0, 1], [0, 2]), one), [{ title: 'Chapter two', at: 0, children: [{ title: 'Section 2.1', at: 1 }] }]);
+  assert.deepEqual(combineOutlines(pages([0, 2]), one), [{ title: 'Section 2.1', at: 0 }]);
+});
+
 test('assemble writes the nested outline (Arabic intact) and later siblings at the right level', () => {
   const read = (f) => { const b = fs.readFileSync(new URL('../fixtures/' + f, import.meta.url)); return { doc: m.Document.openDocument(b, 'application/pdf'), bytes: b }; };
   const src = [read('outline-en.pdf'), read('outline-ar.pdf')];

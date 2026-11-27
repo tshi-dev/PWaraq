@@ -8,8 +8,8 @@ import { crop, pageNumbers, watermark, type NumberStyle, type Watermark } from '
 import { combineOutlines, type Mark } from './outline.ts';
 
 /** One output page: page `page` of source `doc`, turned by `rotate` degrees more (an image source fills `fit`, in
- *  points); or a blank page of size `fit`; or a page Waraq writes: a section divider or one page of contents. */
-export type Item = { doc?: number; page?: number; rotate?: number; fit?: { w: number; h: number }; blank?: boolean; crop?: number[];
+ *  points; `was`: the page it is an edited copy of, whose bookmarks it keeps); or a blank page of size `fit`; or a page Waraq writes: a section divider or one page of contents. */
+export type Item = { doc?: number; page?: number; was?: { doc: number; page: number }; rotate?: number; fit?: { w: number; h: number }; blank?: boolean; crop?: number[];
   paper?: Paper; cover?: Parameters<typeof coverPage>[0];
   divider?: Parameters<typeof dividerPage>[0]; toc?: Parameters<typeof tocPages>[0] };
 export type Build = { items: Item[]; bookmarks?: Mark[]; numbers?: boolean | number[]; numberStyle?: NumberStyle;
@@ -86,7 +86,7 @@ export function assemble(m: typeof MuPDF, source: (id: number) => Source, b: Bui
   const numbered = b.numbers === true ? b.items.map((_, i) => i) : Array.isArray(b.numbers) ? b.numbers : [];
   if (numbered.length) pageNumbers(m, out, numbered, b.numberStyle, fonts?.());
   if (b.watermark?.text.trim()) watermark(m, out, fonts!(), b.watermark.pages ?? b.items.map((_, i) => i), b.watermark);
-  const files = new Map(Object.entries(b.outlines ?? {}).filter(([doc]) => b.items.some((it) => it.doc === +doc && !it.blank))
+  const files = new Map(Object.entries(b.outlines ?? {}).filter(([doc]) => b.items.some((it) => (it.was ?? it).doc === +doc && !it.blank))
     .map(([doc, name]) => [+doc, { name, outline: source(+doc).doc.loadOutline() }]));
   const marks = [...(b.bookmarks ?? []), ...combineOutlines(b.items, files)];
   if (marks.length) {

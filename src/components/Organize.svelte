@@ -77,7 +77,7 @@
     busy = true;
     try {
       const chosen = items().filter((it) => selected.has(it.id)), first = items().indexOf(chosen[0]) + 1;
-      const bytes = await pool.keep(await pool.build({ items: toItems(chosen) }));
+      const bytes = await pool.keep(await pool.build({ items: toItems(chosen), outlines: { ...names } }));
       await saveFile(bytes, name.replace(/\.pdf$/i, '') + ` (${t('pages')} ${first}-${first + chosen.length - 1}).pdf`);
     } catch (e) { if (!isCancelled(e)) throw e; } finally { busy = false; }
   }
@@ -99,7 +99,7 @@
       const base = name.replace(/\.pdf$/i, ''), files: Record<string, Uint8Array> = {};
       let at = 1;
       for (const [n, part] of parts.entries()) {
-        addUnique(files, `${base} (${n + 1}) ${t('pages')} ${at}-${at + part.length - 1}.pdf`, await pool.keep(await pool.build({ items: toItems(part) })));
+        addUnique(files, `${base} (${n + 1}) ${t('pages')} ${at}-${at + part.length - 1}.pdf`, await pool.keep(await pool.build({ items: toItems(part), outlines: { ...names } })));
         at += part.length;
       }
       await saveFile(zip(files), `${base} (${t('split')}).zip`, 'application/zip');
@@ -115,7 +115,7 @@
   const editBase = (it: GridItem) => toItems(items())[items().findIndex((x) => x.id === it.id)];
   function edited(r: Saved) {
     const id = editing!.id;
-    change(edit(groups, new Set([id]), (x) => ({ ...x, doc: r.doc, page: 0, rotate: 0, w: r.w, h: r.h, image: false, blank: false })));
+    change(edit(groups, new Set([id]), (x) => ({ ...x, was: x.was ?? { doc: x.doc, page: x.page }, doc: r.doc, page: 0, rotate: 0, w: r.w, h: r.h, image: false, blank: false })));
     editing = null;
   }
 
