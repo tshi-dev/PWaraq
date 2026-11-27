@@ -139,3 +139,29 @@ test('office and cad: the web version says "desktop only"; with the desktop brid
   expect(out.name).toBe('report.pdf');
   expect(pdf(out.bytes).countPages()).toBe(3);
 });
+
+test('protect: a file opened with its password stays protected after Organize and Save', async ({ page }, info) => {
+  await open(page, fixture('three.pdf'));
+  await page.getByRole('button', { name: 'Protect' }).click();
+  await page.getByLabel('Password (at least 4 characters)').fill('keep-1234');
+  await page.getByLabel('Password again').fill('keep-1234');
+  const locked = await saved(page, () => page.getByRole('button', { name: 'Save a protected copy' }).click());
+  const lockedFile = info.outputPath('kept.pdf');
+  fs.writeFileSync(lockedFile, locked.bytes);
+  await page.getByRole('button', { name: 'Close' }).click();
+  await page.locator('input[type=file]').first().setInputFiles(lockedFile);
+  await page.locator('#pdfpw').fill('keep-1234');
+  await page.locator('.lock').getByRole('button', { name: 'Open' }).click();
+  await expect(page.locator('.page')).toHaveCount(3);
+
+  // Organize: delete page 2, then Save: before beta 7 this wrote the file without its password
+  await page.getByRole('button', { name: 'Organize' }).click();
+  await page.locator('.cell').nth(1).click();
+  await page.keyboard.press('Delete');
+  await expect(page.locator('.cell')).toHaveCount(2);
+  const out = await saved(page, () => page.getByRole('button', { name: 'Save' }).first().click());
+  const d = pdf(out.bytes);
+  expect(d.needsPassword()).toBe(true);
+  expect(d.authenticatePassword('keep-1234')).toBeGreaterThan(0);
+  expect(d.countPages()).toBe(2);
+});

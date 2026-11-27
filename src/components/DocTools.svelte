@@ -51,7 +51,7 @@
   const stamp = () => run(t('applying'), async () => {
     const out = await pool.build({ items: all(), outlines: { 0: name }, numbers: numbersOn, numberStyle: { position, start, total, digits },
       watermark: markOn && markText.trim() ? { text: markText.trim(), opacity: opacity / 100, angle, tile } : undefined });
-    await onReplace(out);
+    await onReplace(await pool.keep(out), password); // the file keeps its own protection, as in Organize
   });
 
   // Convert

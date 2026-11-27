@@ -15,6 +15,7 @@
   import Forms from './Forms.svelte';
   import Ocr from './Ocr.svelte';
   import Comment from './Comment.svelte';
+  import Compare from './Compare.svelte';
   import ScopeTabs from './ScopeTabs.svelte';
   import { setTask } from '../lib/crashlog';
   import FileName from './FileName.svelte';
@@ -28,28 +29,26 @@
   let { pool, sizes, name, bytes, modified, password, task, at, extra, onOpen, onClose, onSave, onSaveAs, onReplace }: { pool: EnginePool; sizes: { w: number; h: number }[]; name: string; bytes: Uint8Array; modified: boolean; password?: string; task?: Key; at?: ToolId; extra?: File[];
     onOpen: () => void; onClose: () => void; onSave: () => void; onSaveAs: () => void; onReplace: (bytes: Uint8Array, password?: string, task?: Key) => Promise<void> } = $props();
   // svelte-ignore state_referenced_locally (a start-screen tile picks the first task; a new document is a new workspace)
-  let mode = $state<'view' | 'organize' | 'edit' | 'sign' | 'convert' | 'protect' | 'redact' | 'forms' | 'ocr' | 'comment'>((task as 'view' | undefined) ?? 'view'), editScope = $state<'page' | 'document'>('page'), organize = $state<Organize>(), organized = $state(false), comment = $state<Comment>(), commented = $state(false), applying = $state(false);
+  let mode = $state<'view' | 'organize' | 'edit' | 'sign' | 'convert' | 'protect' | 'redact' | 'forms' | 'ocr' | 'comment' | 'compare'>((task as 'view' | undefined) ?? 'view'), editScope = $state<'page' | 'document'>('page'), organize = $state<Organize>(), organized = $state(false), comment = $state<Comment>(), commented = $state(false), applying = $state(false);
   // leaving Organize applies its changes: the document is rebuilt and opened again in View
   async function task_(next: Key) {
     if (next === mode) return;
     if (next === 'organize' && mode === 'view') { mode = 'organize'; return; }
     if (mode === 'organize' && organized && organize) { applying = true; try { await replaceKept(await organize.build()); } catch (e) { if (!isCancelled(e)) alert(t('toolFailed')); } finally { applying = false; } }
     else if (mode === 'comment' && commented && comment) { applying = true; try { await replaceKept(await comment.build()); } catch (e) { if (!isCancelled(e)) alert(t('toolFailed')); } finally { applying = false; } }
-    else mode = (['edit', 'organize', 'sign', 'convert', 'protect', 'redact', 'forms', 'ocr', 'comment'].includes(next) ? next : 'view') as typeof mode;
+    else mode = (['edit', 'organize', 'sign', 'convert', 'protect', 'redact', 'forms', 'ocr', 'comment', 'compare'].includes(next) ? next : 'view') as typeof mode;
   }
   // Edit: the page editor on the current page; saving puts the edited page in its place and opens the document again
   $effect(() => setTask(mode, [name])); // for the crash log (the file name is replaced there)
   let editPage = $state(1);
   async function edited(r: Saved) {
     applying = true;
-    try { await onReplace(await pool.build({ items: sizes.map((_, i) => (i === editPage - 1 ? { doc: r.doc, page: 0, was: { doc: 0, page: i } } : { doc: 0, page: i })), outlines: { 0: name } })); }
+    try { await replaceKept(await pool.build({ items: sizes.map((_, i) => (i === editPage - 1 ? { doc: r.doc, page: 0, was: { doc: 0, page: i } } : { doc: 0, page: i })), outlines: { 0: name } })); }
     finally { applying = false; }
   }
-  // Organize/Comment results come out plain; with the owner password known the file gets its protection back (algorithm, passwords, limits)
-  async function replaceKept(out: Uint8Array) {
-    if (!password || !(await pool.tool<{ owner: boolean } | null>('guard', { bytes: bytes.slice(), current: password }))?.owner) return onReplace(out);
-    await onReplace(await pool.keep(out), password);
-  }
+  // Organize/Comment/Edit results come out plain; they always get the file's own protection back (algorithm, open password, limits).
+  // Before beta 7 this needed the owner password, so a file opened with its open password, or a limits-only file, was saved unprotected.
+  async function replaceKept(out: Uint8Array) { await onReplace(await pool.keep(out), password); }
   async function save(as = false) {
     if ((mode === 'edit' && editScope === 'page') || mode === 'sign') return; // the editor / signing mode saves its page first (Save page)
     if (mode === 'organize' && organized && organize) { applying = true; try { await replaceKept(await organize.build()); } catch (e) { if (!isCancelled(e)) alert(t('toolFailed')); return; } finally { applying = false; } }
@@ -111,7 +110,7 @@
       {#if taskOpen}
         <div class="moremenu" role="menu">
           {#each tasks as task}
-            <button class="task" class:on={task === mode} role="menuitem" disabled={applying} onclick={() => { taskOpen = false; if (task === 'edit' && mode !== 'edit') editPage = current; task_(task); }}>{t(task)}</button>
+            <button class="task" class:on={task === mode || (task === 'comment' && mode === 'compare')} role="menuitem" disabled={applying} onclick={() => { taskOpen = false; if (task === 'edit' && mode !== 'edit') editPage = current; task_(task); }}>{t(task)}</button>
           {/each}
         </div>
       {/if}
@@ -119,7 +118,7 @@
     {:else}
     <nav class="tasks" aria-label={t('tasksMenu')}>
       {#each shown as task}
-        <button class="task" class:on={task === mode} disabled={applying} onclick={() => { if (task === 'edit' && mode !== 'edit') editPage = current; task_(task); }}>{t(task)}</button>
+        <button class="task" class:on={task === mode || (task === 'comment' && mode === 'compare')} disabled={applying} onclick={() => { if (task === 'edit' && mode !== 'edit') editPage = current; task_(task); }}>{t(task)}</button>
       {/each}
       {#if hidden.length}
         <span class="morewrap" onfocusout={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) moreOpen = false; }} onkeydown={(e) => { if (e.key === 'Escape') moreOpen = false; }} role="presentation">
@@ -189,7 +188,11 @@
   {:else if mode === 'comment'}
   <div class="orgwrap">
     {#if applying}<p class="applying" role="status">{t('applying')}</p>{/if}
-    <Comment bind:this={comment} bind:changed={commented} {pool} {sizes} {bytes} {password} />
+    <Comment bind:this={comment} bind:changed={commented} {pool} {sizes} {bytes} {password} onCompare={() => task_('compare')} />
+  </div>
+  {:else if mode === 'compare'}
+  <div class="orgwrap">
+    <Compare {pool} {sizes} {bytes} {name} {password} other={at === 'compare' ? extra?.[0] : undefined} onOcr={() => task_('ocr')} />
   </div>
   {:else if mode === 'sign'}
   <div class="orgwrap">
