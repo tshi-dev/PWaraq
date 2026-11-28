@@ -1,4 +1,13 @@
-# OCR on the GPU: teachers for fine-tuning Tesseract (measurement tooling, nothing here ships)
+# OCR on the GPU: teachers for fine-tuning Tesseract (measurement tooling)
+
+## Shipped: the "old books and vowelled text" model (`ara_old`)
+Clean F (`ara_Fcp`, trained 27 Nov 2026) ships as `public/ocr/ara_old.traineddata.gz`, an opt-in in the OCR panel (Arabic
+model: Old books and vowelled text). On the 413 real scans: words +0.4 overall, +6.0 full tashkeel, +3.8 some tashkeel,
++6.2 old books, -0.1 plain modern pages, same speed; so it is not the default. Inputs and licences:
+`D:\ocr-gpu-work\results\F-RELEASE-CHECK.md`; notice: `NOTICE-ara_old.txt` (copied next to the model).
+Get it: `node tools/get-ocr.mjs [--old <file>]` copies `D:\ocr-gpu-work\models\ara_Fcp.traineddata.gz` (1,677,838 bytes,
+sha256 `9c2383878e458d6a03edc2c25c6d4e943ebd1b9e2f9f922a4c0cc4647e72e7da`) and stops with an error when the file is missing
+or differs. Nothing else in this folder ships.
 
 Idea: big local models read scanned Arabic lines on the GPU (teachers); the lines two teachers agree on become training
 data (silver labels) for the small Tesseract `ara` model that Waraq ships. Everything runs on this PC, no cloud, no paid API.

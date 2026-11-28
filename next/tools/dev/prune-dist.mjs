@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const SHIPPED_MODELS = ['ara.traineddata.gz', 'ara_best.traineddata.gz', 'eng.traineddata.gz'];
+export const SHIPPED_MODELS = ['ara.traineddata.gz', 'ara_best.traineddata.gz', 'ara_old.traineddata.gz', 'eng.traineddata.gz'];
 
 /** Deletes _test and unreleased models under `dir`; returns the removed paths (relative). */
 export function prune(dir) {

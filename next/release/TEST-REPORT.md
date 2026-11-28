@@ -566,3 +566,9 @@ Silent install into `C:\Users\Abdullah\AppData\Local\WaraqInstallTest` (per-user
 | rollback copies removed | **FAIL** |  |
 
 Note (18 Nov 2026, beta 6): 27/29. "window shows the document (screenshot)" is the probe measuring a 16x16 helper window while the PC was in use (same as beta 5; the window was checked by hand then). "rollback copies removed": the installer copies were removed; what remains in %APPDATA%\com.waraq.app\updates is the 12-byte `last-good` marker ("1.0.0-beta.5") written at 14:34 by the owner's own installed Waraq, which shares that folder — the test uninstall rightly leaves it. The first beta 6 build (33.6 MB) was discarded: it carried two unreleased OCR test models; fixed in 81f8482, this build is 30.2 MB with ara, ara_best, eng only.
+
+## Installer check — 2026-11-28 — Waraq_1.0.0-beta.7_x64-setup.exe
+
+Built by the owner with build-signed.cmd from 40b4d15. 31,875,902 bytes, SHA-256 `42953ddee89a9f18cb4a1a2d9d4365e2a30c21d95834337a64a37a23220dcd9f`, file and product version 1.0.0-beta.7, .sig present, Microsoft Defender scan: no threats. OCR models in the bundled app: ara, ara_best, ara_old (new, opt-in "Old books and vowelled text"), eng — 1.7 MB more than beta 6 for ara_old.
+
+No silent install test on this PC: since 3b50b9c, installer-test.ps1 refuses while the owner's own Waraq is installed here (the beta 6 run removed the owner's shortcuts and uninstall entry). The app itself was tested from the same commit: check 0/0, unit 197, full e2e 209 passed / 10 skipped / 0 failed. The install path is checked by the owner's real update from beta 6 to beta 7 after release.

@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import * as m from '../../engine/mupdf-wasm/dist/mupdf.js';
 import { addTextLayer, layerWords, stripInvisible } from '../../src/lib/engine/ocr.ts';
 import { unturn, countRules, unevenness } from '../../src/lib/ocr-clean.ts';
-import { plausible, upright, readingOrder } from '../../src/lib/ocr.ts';
+import { plausible, upright, readingOrder, ocrPasses } from '../../src/lib/ocr.ts';
 
 const scan = fs.readFileSync(new URL('../fixtures/scan.pdf', import.meta.url));
 const font = (f) => new m.Font(f, fs.readFileSync(new URL('../../public/fonts/' + f + '.ttf', import.meta.url)));
@@ -132,4 +132,12 @@ test('reading order: an Arabic page reads its columns right to left, a headline 
   const rows = [0, 1, 2, 3, 4, 5].map((i) => (i % 2 ? line('ر' + i, 560, 940, 200 + i * 40) : line('ل' + i, 60, 440, 200 + i * 40)));
   assert.equal(texts(readingOrder(rows, 1000)), 'ل0 ر1 ل2 ر3 ل4 ر5');
   assert.equal(texts(readingOrder([...left.slice(0, 2), ...right.slice(0, 2)], 1000)), 'ل0 ر0 ل1 ر1'); // columns of fewer than three lines are no columns (a table's rows): top to bottom
+});
+
+test('OCR passes: the Arabic model choice picks ara or ara_old; English alone is unchanged', () => {
+  assert.deepEqual(ocrPasses(true, true), ['ara', 'ara+eng']);
+  assert.deepEqual(ocrPasses(true, true, true), ['ara_old', 'ara_old+eng']);
+  assert.deepEqual(ocrPasses(true, false, true), ['ara_old']);
+  assert.deepEqual(ocrPasses(false, true, true), ['eng']);
+  assert.deepEqual(ocrPasses(false, false), []);
 });

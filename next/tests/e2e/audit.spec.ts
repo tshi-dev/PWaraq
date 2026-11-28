@@ -112,3 +112,18 @@ for (const [lang, theme] of COMBOS) test(`design rules hold on the Comment scree
   await clean(page, 'comment with a note selected');
   await page.screenshot({ path: info.outputPath(`comment-${lang}-${theme}.png`) });
 });
+
+// Compare: two versions side by side with the change list, a change picked
+for (const [lang, theme] of COMBOS) test(`design rules hold on the Compare screen (${lang}, ${theme})`, async ({ page }, info) => {
+  await page.addInitScript(([l, th]) => { localStorage.setItem('waraq-lang', l); localStorage.setItem('waraq-theme', th); }, [lang, theme]);
+  await open(page, fixture(`compare-${lang}-1.pdf`));
+  await page.locator('.task').nth(9).click(); // Comment
+  await clean(page, 'comment with the compare button');
+  await page.locator('.side .btn').filter({ has: page.locator('svg') }).filter({ hasText: lang === 'ar' ? 'قارن بنسخة أخرى' : 'Compare with another version' }).click();
+  await clean(page, 'compare, nothing chosen yet');
+  await choose(page, () => page.locator('.cmp .empty .btn').click(), [fixture(`compare-${lang}-2.pdf`)]);
+  await expect(page.locator('.chg')).toHaveCount(4, { timeout: 20_000 });
+  await page.locator('.chg').first().click();
+  await clean(page, 'compare');
+  await page.screenshot({ path: info.outputPath(`compare-${lang}-${theme}.png`) });
+});

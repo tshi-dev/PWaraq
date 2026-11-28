@@ -1,12 +1,12 @@
 {
-  "version": "1.0.0-beta.6",
-  "notes": "Waraq 1.0 beta 6: Quick tools, bookmarks kept when combining, clearer checkboxes.",
-  "pub_date": "2026-11-18T11:44:42.598Z",
+  "version": "1.0.0-beta.7",
+  "notes": "Waraq 1.0 beta 7: Compare two versions, passwords kept when you save, bookmarks kept everywhere, OCR for old books.",
+  "pub_date": "2026-11-28T15:12:33.815Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUd2NrcUVpMEdjZ0FKM0ZJTU44bFdSYXYzYithekFxR3lBVEhFeDI3TXIwcnRCOVhiOTEwcEJpM0JWNHEzYkdVS3VObVRGRnlBMUc4YmNXU0p6ck5ObUVzcFFWYlBvQWdvPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1MDAxODkzCWZpbGU6V2FyYXFfMS4wLjAtYmV0YS42X3g2NC1zZXR1cC5leGUJdmVyc2lvbjoxLjAuMC1iZXRhLjYKbmxIS2pGN3pIK2JyZzAvZVlHTVNjY0EvemVTc01KOHJjOWp3UU53TEdmbUp2RkVkcTc3Y28rVnRrMXd5dDcycVlNVGszcHEvNUtLdXZZMjVJRmliQ1E9PQo=",
-      "url": "https://github.com/tshi-dev/PWaraq/releases/download/v1.0.0-beta.6/Waraq_1.0.0-beta.6_x64-setup.exe",
-      "sha256": "2958288e60d36ade55e9573740d1b137488d4d9016fe4aed3d4f6a4f8e7c50be"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUd2NrcUVpMEdjZ1BpbHdwWUZjRE0rZ3NLaUJWMW05U1F4UFY2VlhZQzVjYUVoVmNycm1oZFBYTEJWcWRjeXVsaUhDL3ZhdmJ5WnU1d2ZISThxSVh1VUwrSnpiVko1L3dVPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk1ODc4NjU1CWZpbGU6V2FyYXFfMS4wLjAtYmV0YS43X3g2NC1zZXR1cC5leGUJdmVyc2lvbjoxLjAuMC1iZXRhLjcKQWtCQ1plMUFCamxlYWVEN2w4S0FMREdXQVlmT1pYQWY3S0lrZzRmb0tGbHBnTWIzZ042UC9RU1BjTFB1emxnK2hKTmpJWWVEazhiRUtKczFrNjljQnc9PQo=",
+      "url": "https://github.com/tshi-dev/PWaraq/releases/download/v1.0.0-beta.7/Waraq_1.0.0-beta.7_x64-setup.exe",
+      "sha256": "42953ddee89a9f18cb4a1a2d9d4365e2a30c21d95834337a64a37a23220dcd9f"
     }
   }
 }

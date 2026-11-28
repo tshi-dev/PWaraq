@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { choose, fixture } from './helpers';
 
 // Quick tools on the start screen and the deep link /#tool=<id>: the tool is armed, the file lands in the right task.
-const IDS = ['images-to-pdf', 'merge', 'split', 'compress', 'rotate', 'delete-pages', 'pdf-to-images', 'protect', 'unlock', 'sign', 'ocr'];
+const IDS = ['images-to-pdf', 'merge', 'split', 'compress', 'rotate', 'delete-pages', 'pdf-to-images', 'protect', 'unlock', 'sign', 'ocr', 'compare'];
 const S = {
   en: { start: 'Open or drop files', compress: 'Compress a PDF', choosePdf: 'Choose a PDF', chooseImages: 'Choose images', smaller: 'Save a smaller copy', organize: 'Organize',
     rotateHint: 'Choose the pages to turn', deleteHint: 'Choose the pages to delete', split: 'Split', cancel: 'Cancel', protect: 'Protect' },
@@ -17,9 +17,9 @@ const go = async (page: Page, lang: 'en' | 'ar', hash = '') => {
 
 for (const lang of ['en', 'ar'] as const) {
   const s = S[lang];
-  test(`quick tools: eleven tiles, two columns and no sideways scroll on a phone (${lang})`, async ({ page }) => {
+  test(`quick tools: twelve tiles, two columns and no sideways scroll on a phone (${lang})`, async ({ page }) => {
     await go(page, lang);
-    await expect(page.locator('.qt')).toHaveCount(11);
+    await expect(page.locator('.qt')).toHaveCount(12);
     expect(await page.locator('.qt').evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.tool))).toEqual(IDS);
     await expect(page.locator('.mode')).toHaveCount(8); // the mode tiles stay
     await page.setViewportSize({ width: 390, height: 844 });

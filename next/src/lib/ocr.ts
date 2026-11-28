@@ -46,6 +46,15 @@ export function mergePasses(ara: Line[], eng: Line[]): Line[] {
   return [...out, ...left].sort((a, b) => box(a).y0 - box(b).y0);
 }
 
+/** The Tesseract passes for the chosen languages: both → an Arabic-only pass, then Arabic + English, merged line by line
+ *  (the surer reading wins; measured on tests/fixtures/ocr: 95 % of words right against 94 % for one ara+eng pass).
+ *  `old`: Waraq's own model for old books and vowelled text (ara_old) instead of the stock one — on 413 real scans +6 words
+ *  on vowelled text and old books, −0.1 on plain modern pages, so it is an opt-in, not the default. */
+export function ocrPasses(ara: boolean, eng: boolean, old = false): string[] {
+  const a = old ? 'ara_old' : 'ara';
+  return ara && eng ? [a, a + '+eng'] : ara ? [a] : eng ? ['eng'] : [];
+}
+
 /** What a page needs from an engine: a whole-page read. */
 export type PageEngine = { readGray(g: Gray, dpi: number, ruled?: boolean): Promise<Line[]> };
 

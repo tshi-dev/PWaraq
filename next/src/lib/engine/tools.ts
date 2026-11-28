@@ -112,7 +112,7 @@ export function compress(m: typeof MuPDF, bytes: Uint8Array, level: CompressLeve
   };
   for (let i = 0; i < doc.countPages(); i++) visit(doc.findPage(i).getInheritable('Resources'));
   const g = knowing(guardOf(m, bytes, password), openPw); // the copy keeps the source's protection
-  let smaller: Uint8Array = doc.saveToBuffer('garbage=4,compress,compress-fonts,compress-images' + (g ? ',decrypt' : '')).asUint8Array().slice();
+  let smaller: Uint8Array = doc.saveToBuffer('garbage=4,compress,compress-fonts,compress-images' + (g ? ',encrypt=none' : '')).asUint8Array().slice();
   if (g) smaller = sealLike(m, smaller, g);
   return smaller.length < bytes.length ? smaller : bytes;
 }
@@ -159,7 +159,7 @@ export function sealLikeSource(m: typeof MuPDF, out: Uint8Array, src: Uint8Array
 }
 
 /** `bytes` opened with `password` and saved without encryption: what is worked on before `sealLike` puts the protection back. */
-export const decrypt = (m: typeof MuPDF, bytes: Uint8Array, password = '') => open(m, bytes, password).saveToBuffer('decrypt').asUint8Array().slice();
+export const decrypt = (m: typeof MuPDF, bytes: Uint8Array, password = '') => open(m, bytes, password).saveToBuffer('encrypt=none').asUint8Array().slice();
 
 /** Refuses an operation that would strip the password or limits of a file unless `password` is its owner password. */
 export function mayStrip(m: typeof MuPDF, bytes: Uint8Array, password = '') {
@@ -183,5 +183,5 @@ export function protect(m: typeof MuPDF, bytes: Uint8Array, password: string, al
 export function unlock(m: typeof MuPDF, bytes: Uint8Array, password: string): Uint8Array {
   const doc = open(m, bytes, password);
   mayStrip(m, bytes, password);
-  return doc.saveToBuffer('decrypt,garbage').asUint8Array().slice();
+  return doc.saveToBuffer('encrypt=none,garbage').asUint8Array().slice();
 }

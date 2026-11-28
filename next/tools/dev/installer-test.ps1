@@ -14,10 +14,14 @@ function Check([string]$what, [bool]$ok, [string]$note = '') { [void]$results.Ad
 function Reg([string]$key, [string]$name = '') { try { (Get-ItemProperty -Path "HKCU:\$key" -ErrorAction Stop).$(if ($name) { $name } else { '(default)' }) } catch { $null } }
 $shotScript = Join-Path $root 'tools/dev/win-shot.ps1'
 
-# 0. before: PDF default handler and no leftovers
+# 0. before: refuse on a PC with a real Waraq. The installer is per-user and registers under the same names, so the
+#    test's uninstall would take the real install's shortcuts, uninstall entry and file links with it (it did, Nov 2026),
+#    and stopping waraq.exe could lose someone's unsaved work. Run it on a clean user account or a VM instead.
+$realDir = "$(Reg 'Software\Microsoft\Windows\CurrentVersion\Uninstall\Waraq' 'InstallLocation')".Trim('"', '\')
+if (($realDir -and $realDir -ne $dir) -or (Test-Path (Join-Path $env:LOCALAPPDATA 'Waraq\waraq.exe'))) { "REFUSED: Waraq is installed for this user ($(if ($realDir) { $realDir } else { "$env:LOCALAPPDATA\Waraq" })). Run this test on a clean user account or a VM."; exit 2 }
+if (Get-Process waraq -ErrorAction SilentlyContinue) { "REFUSED: Waraq is running. Close it first (this test never stops it)."; exit 2 }
 $pdfDefaultBefore = Reg 'Software\Classes\.pdf'
 if (Test-Path $dir) { Remove-Item -Recurse -Force $dir }
-Get-Process waraq -ErrorAction SilentlyContinue | Stop-Process -Force
 "Installer: $Installer"; "Install dir: $dir"
 
 # 1. silent install
